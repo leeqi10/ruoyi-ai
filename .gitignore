@@ -1,19 +1,12 @@
 ######################################################################
 # Build Tools
 
-
-
-
 .gradle
 /build/
 !gradle/wrapper/gradle-wrapper.jar
 
 target/
 !.mvn/wrapper/maven-wrapper.jar
-
-ruoyi-modules/ruoyi-generator/src/main/resources/vm/vben5
-
-README.md
 
 ######################################################################
 # IDE
@@ -28,9 +21,15 @@ README.md
 
 ### IntelliJ IDEA ###
 .idea
+.claude
+.github
+!.github/
+!.github/workflows/
+!.github/workflows/**
 *.iws
 *.iml
 *.ipr
+
 
 ### JRebel ###
 rebel.xml
@@ -45,11 +44,17 @@ nbdist/
 ######################################################################
 # Others
 *.log
+*.log.gz
 *.xml.versionsBackup
 *.swp
+data/
+logs/
 
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml
 
 .flattened-pom.xml
+/.claude/settings.local.json
+/docs/docker/milvus/volumes/
+/.codex-runtime/

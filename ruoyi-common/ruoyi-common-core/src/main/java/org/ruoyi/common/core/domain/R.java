@@ -1,8 +1,8 @@
 package org.ruoyi.common.core.domain;
 
+import org.ruoyi.common.core.constant.HttpStatus;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.ruoyi.common.core.constant.HttpStatus;
 
 import java.io.Serial;
 import java.io.Serializable;

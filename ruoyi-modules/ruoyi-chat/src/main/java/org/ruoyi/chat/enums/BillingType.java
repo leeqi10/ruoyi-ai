@@ -1,34 +1,23 @@
 package org.ruoyi.chat.enums;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * 计费类型枚举
+ *
+ * @author ageerle@163.com
+ * @date 2025-12-17
+ */
 @Getter
+@AllArgsConstructor
 public enum BillingType {
-    TOKEN("1", "token扣费"),
-    TIMES("2", "次数扣费");
+
+    TOKEN("1", "token计费"),
+    COUNT("2", "次数计费"),
+    ;
 
     private final String code;
     private final String description;
 
-    BillingType(String code, String description) {
-        this.code = code;
-        this.description = description;
-    }
-
-    public static BillingType fromCode(String code) {
-        for (BillingType type : values()) {
-            if (type.getCode().equals(code)) {
-                return type;
-            }
-        }
-        return null;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public String getDescription() {
-        return description;
-    }
 }

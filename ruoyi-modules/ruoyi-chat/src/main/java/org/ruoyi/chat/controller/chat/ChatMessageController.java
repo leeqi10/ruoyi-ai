@@ -1,33 +1,32 @@
 package org.ruoyi.chat.controller.chat;
 
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import java.util.List;
+
 import lombok.RequiredArgsConstructor;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.*;
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import org.ruoyi.common.chat.domain.bo.chat.ChatMessageBo;
+import org.ruoyi.common.chat.domain.vo.chat.ChatMessageVo;
+import org.ruoyi.chat.service.chat.IChatMessageService;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+import org.ruoyi.common.idempotent.annotation.RepeatSubmit;
+import org.ruoyi.common.log.annotation.Log;
+import org.ruoyi.common.web.core.BaseController;
+import org.ruoyi.common.mybatis.core.page.PageQuery;
 import org.ruoyi.common.core.domain.R;
 import org.ruoyi.common.core.validate.AddGroup;
 import org.ruoyi.common.core.validate.EditGroup;
-import org.ruoyi.common.excel.utils.ExcelUtil;
-import org.ruoyi.common.idempotent.annotation.RepeatSubmit;
-import org.ruoyi.common.log.annotation.Log;
 import org.ruoyi.common.log.enums.BusinessType;
-import org.ruoyi.common.web.core.BaseController;
-import org.ruoyi.core.page.PageQuery;
-import org.ruoyi.core.page.TableDataInfo;
-import org.ruoyi.domain.bo.ChatMessageBo;
-import org.ruoyi.domain.bo.ChatMessageForUniappBo;
-import org.ruoyi.domain.vo.ChatMessageVo;
-import org.ruoyi.service.IChatMessageService;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.ruoyi.common.excel.utils.ExcelUtil;
+import org.ruoyi.common.mybatis.core.page.TableDataInfo;
 
 /**
  * 聊天消息
  *
  * @author ageerle
- * @date 2025-04-08
+ * @date 2025-12-14
  */
 @Validated
 @RequiredArgsConstructor
@@ -40,6 +39,7 @@ public class ChatMessageController extends BaseController {
     /**
      * 查询聊天消息列表
      */
+    @SaCheckPermission("system:message:list")
     @GetMapping("/list")
     public TableDataInfo<ChatMessageVo> list(ChatMessageBo bo, PageQuery pageQuery) {
         return chatMessageService.queryPageList(bo, pageQuery);
@@ -48,6 +48,7 @@ public class ChatMessageController extends BaseController {
     /**
      * 导出聊天消息列表
      */
+    @SaCheckPermission("system:message:export")
     @Log(title = "聊天消息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(ChatMessageBo bo, HttpServletResponse response) {
@@ -60,57 +61,28 @@ public class ChatMessageController extends BaseController {
      *
      * @param id 主键
      */
+    @SaCheckPermission("system:message:query")
     @GetMapping("/{id}")
     public R<ChatMessageVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(chatMessageService.queryById(id));
     }
 
-
-
-    /**
-     * 查询聊天消息列表 uniapp
-     */
-    @GetMapping("/listForUniapp")
-    public TableDataInfo<ChatMessageVo> list(ChatMessageForUniappBo uniappBo, PageQuery pageQuery) {
-        ChatMessageBo bo = new ChatMessageBo();
-        bo.setUserId(uniappBo.getUserId());
-        bo.setSessionId(Long.parseLong(uniappBo.getUserId().toString() + "2024"));
-        return chatMessageService.queryPageList(bo, pageQuery);
-    }
-
-
-    /**
-     * 新增聊天消息 uniapp
-     */
-    @Log(title = "聊天消息", businessType = BusinessType.INSERT)
-    @RepeatSubmit()
-    @PostMapping("/addForUniapp")
-    public R<Long> addForUniapp(@Validated(AddGroup.class) @RequestBody ChatMessageForUniappBo uniappBo) {
-        ChatMessageBo bo = new ChatMessageBo();
-        bo.setUserId(uniappBo.getUserId());
-        bo.setRole(uniappBo.getRole());
-        bo.setContent(uniappBo.getContent());
-        bo.setSessionId(Long.parseLong(uniappBo.getUserId().toString() + "2024"));
-        chatMessageService.insertByBo(bo);
-        return R.ok(uniappBo.getId());
-    }
-
-
     /**
      * 新增聊天消息
      */
+    @SaCheckPermission("system:message:add")
     @Log(title = "聊天消息", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Long> add(@Validated(AddGroup.class) @RequestBody ChatMessageBo bo) {
-        chatMessageService.insertByBo(bo);
-        return R.ok(bo.getId());
+    public R<Void> add(@Validated(AddGroup.class) @RequestBody ChatMessageBo bo) {
+        return toAjax(chatMessageService.insertByBo(bo));
     }
 
     /**
      * 修改聊天消息
      */
+    @SaCheckPermission("system:message:edit")
     @Log(title = "聊天消息", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -123,6 +95,7 @@ public class ChatMessageController extends BaseController {
      *
      * @param ids 主键串
      */
+    @SaCheckPermission("system:message:remove")
     @Log(title = "聊天消息", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

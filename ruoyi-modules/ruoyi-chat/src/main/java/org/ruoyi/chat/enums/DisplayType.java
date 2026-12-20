@@ -3,10 +3,10 @@ package org.ruoyi.chat.enums;
 import lombok.Getter;
 
 /**
- *  是否显示
+ * 是否显示
  *
  * @author ageerle@163.com
- * date 2025/4/10
+ * @date 2025-12-14
  */
 @Getter
 public enum DisplayType {
@@ -21,12 +21,4 @@ public enum DisplayType {
         this.description = description;
     }
 
-    public static DisplayType fromCode(String code) {
-        for (DisplayType type : values()) {
-            if (type.getCode().equals(code)) {
-                return type;
-            }
-        }
-        return null;
-    }
 }
